@@ -63,4 +63,4 @@ The plugin does not use cookies. When you approve access, you do so on Twitch's 
 
 ## Changes and contact
 
-Changes to this policy will be published on this page with a new effective date. For questions about the policy or the plugin, contact the developer: *contact to be added on publication*.
+Changes to this policy will be published on this page with a new effective date. For questions about the policy or the plugin, contact the developer by opening an issue at https://github.com/Forbidden-Soul/TwitchConvergenceDocs/issues. Issues are public, so please don't include personal information or login details.
