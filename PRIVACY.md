@@ -1,8 +1,8 @@
 # TwitchConvergence Privacy Policy
 
-**Effective date:** to be set on publication
+**Effective date:** 2026-12-22
 
-TwitchConvergence is a Minecraft server plugin that connects Twitch channels to a Minecraft server. It uses the Twitch application "Minecraft Convergence". This policy covers streamers who connect a channel, players who link a Twitch account, and people who follow, subscribe to, chat in or otherwise interact with a connected channel.
+TwitchConvergence is a Minecraft server plugin that connects Twitch channels to a Minecraft server. It uses the Twitch application "Convergence for Minecraft". This policy covers streamers who connect a channel, players who link a Twitch account, and people who follow, subscribe to, chat in or otherwise interact with a connected channel.
 
 ## Who holds your data
 
