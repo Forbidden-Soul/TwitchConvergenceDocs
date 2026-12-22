@@ -242,7 +242,7 @@ Each event's comment in the channel file lists which placeholders it supports. T
 
 ## Privacy
 
-[PRIVACY.md](PRIVACY.md) explains what the plugin stores and why. In short: everything is stored on your Minecraft server and nothing is sent to the plugin's developer.
+The [privacy policy](https://github.com/Forbidden-Soul/TwitchConvergenceDocs/blob/main/PRIVACY.md) explains what the plugin stores and why. In short: everything is stored on your Minecraft server and nothing is sent to the plugin's developer.
 
 **As the server owner, you are responsible for that data.** Protect the `plugins/TwitchConvergence` folder and its backups: they contain Twitch login tokens, which are not encrypted. If someone asks you to remove their data, `tc revoke <channel>` deletes a channel's, and `/tc unlink` removes a player's link.
 
