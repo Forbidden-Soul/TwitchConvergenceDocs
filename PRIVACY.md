@@ -19,6 +19,8 @@ The plugin runs on Minecraft servers operated by other people. What it stores st
 | **Subscribers of a connected channel** | Twitch user ID, login, display name, subscription tier and plan name, whether it was a gift, and who gave it. |
 | **Players who link their Twitch account** | Their Minecraft account ID and their Twitch user ID. |
 
+The free version, TwitchConvergenceFree, does not store lists of followers or subscribers.
+
 When a player links an account, the plugin asks for no permissions on their Twitch account. It uses the login once to find out which account it is, then asks Twitch to cancel it.
 
 ## What is used but not saved by the plugin
@@ -63,4 +65,4 @@ The plugin does not use cookies. When you approve access, you do so on Twitch's 
 
 ## Changes and contact
 
-Changes to this policy will be published on this page with a new effective date. For questions about the policy or the plugin, contact the developer by opening an issue at https://github.com/Forbidden-Soul/TwitchConvergenceDocs/issues. Issues are public, so please don't include personal information or login details.
+Changes to this policy will be published on this page with a new effective date. For questions about the policy or the plugin, contact the developer by opening an issue at <https://github.com/Forbidden-Soul/TwitchConvergenceDocs/issues>. Issues are public, so please don't include personal information or login details.

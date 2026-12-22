@@ -13,8 +13,9 @@ Contents:
 8. [Followers Only / Subscribers Only](#followers-only--subscribers-only)
 9. [Commands and permissions](#commands-and-permissions)
 10. [Placeholders](#placeholders)
-11. [Privacy](#privacy)
-12. [Troubleshooting](#troubleshooting)
+11. [Changing the messages or language](#changing-the-messages-or-language)
+12. [Privacy](#privacy)
+13. [Troubleshooting](#troubleshooting)
 
 ---
 
@@ -24,6 +25,9 @@ Contents:
 
 - **No Twitch application to register.** The plugin comes with its own, so you can install it and run `tc authorize` straight away. If you're upgrading, every channel has to be authorized once more: see [Upgrading](#upgrading).
 - **Large channels no longer hold up the server.** Followers and subscribers load in the background, and the plugin waits when it gets close to Twitch's rate limit.
+- **Your own words, or your own language.** Everything the plugin says to players is in `messages.yml`. See [Changing the messages or language](#changing-the-messages-or-language).
+- **Titles and console messages name the channel** they are about, which helps when several are connected.
+- **`%TIER%` is now `1`, `2` or `3`** instead of `1000`, `2000` or `3000`.
 - **A privacy notice** is shown before anyone approves access on Twitch.
 
 **In 2.0:**
@@ -80,6 +84,10 @@ MyChannel: subscribed to all 20 Twitch events.
 
 Afterwards you can delete the `Client ID` line from `config.yml`. You can also delete your old application at <https://dev.twitch.tv/console/apps> if nothing else uses it.
 
+**Check any command that uses `%TIER%`.** It is now `1`, `2` or `3`, where it used to be `1000`, `2000` or `3000`. A command that used the number as an amount, for example `eco give %PLAYER% %TIER%`, needs changing.
+
+A new `messages.yml` is created with the plugin's messages. If you don't change it, some titles read a little differently than before, because they now name the channel.
+
 ### From 1.x
 
 Most of this happens automatically the first time the new version starts:
@@ -123,12 +131,13 @@ Every channel runs on its own: its own connection to Twitch, its own commands, s
 |---|---|
 | `plugins/TwitchConvergence/config.yml` | Settings for the whole server: testing, `Followers Only`, `Subscribers Only`, `Access Channels`, `Access Requirement`. |
 | `plugins/TwitchConvergence/accounts/<Twitch user ID>/config.yml` | One channel's settings: `Enabled`, `Startup Message`, chat mirroring and prefixes, which events to subscribe to, titles, commands, channel point rewards, hype train levels, follower and subscriber ranks. |
+| `plugins/TwitchConvergence/messages.yml` | The text shown to players and in reply to commands, shared by all channels. |
 
 The first line of each channel file names the channel, its Twitch link and its user ID. `tc accounts` lists the files too.
 
 After editing:
 - a channel file: `tc reload <channel>` reloads just that channel;
-- `config.yml`: `tc reload` reloads everything.
+- `config.yml` or `messages.yml`: `tc reload` reloads everything.
 
 If a setting is missing from a channel file, the plugin's built-in default is used.
 
@@ -233,10 +242,32 @@ Each event's comment in the channel file lists which placeholders it supports. T
 | `%CHATTER%` | The person chatting (chat prefixes only). |
 | `%TIER%`, `%TOTAL%`, `%MONTHS%`, `%STREAK%`, `%MESSAGE%`, `%VIEWERS%`, `%COST%`, `%REWARD%`, `%TITLE%`, `%AMOUNT%`, `%TYPE%`, `%DESCRIPTION%`, `%LEVEL%`, `%GOAL%`, `%PROGRESS%` | Event details; see each event's comment. |
 
+`%TIER%` is `1`, `2` or `3`.
+
 **About `%PLAYER%`:**
 - A command using it only runs if the Twitch user has linked a Minecraft account.
 - If that player is offline, their last known name is used. Plugin commands that accept offline players (economy, permissions) still work. Vanilla commands like `give` just report that the player isn't online.
 - If the linked player has never joined the server, the command is skipped.
+
+---
+
+## Changing the messages or language
+
+`plugins/TwitchConvergence/messages.yml` has the text the plugin shows: command replies, linking instructions, kick messages, the reminder when joining, and the on-screen titles for events. Edit it, save it as **UTF-8**, and run `tc reload`.
+
+```yaml
+Follow:
+  Title: "%TWITCHUSER%"
+  Subtitle: "&ahas followed %BROADCASTER%!"
+```
+
+- Keep the quotes around each message. Use `&` for color codes and `\n` for a new line.
+- The comment above a message lists the placeholders it can use.
+- Set a message to `""` to turn it off. Messages marked *REQUIRED*, such as kick messages, login codes and privacy notices, can't be turned off.
+- If you translate a privacy notice, keep its meaning: it tells people what they are agreeing to.
+- If a message is missing, the English one is used. After an update, the console lists any new messages your file doesn't have. To get a fresh copy, rename your file and run `tc reload`.
+
+Some text is set elsewhere: the startup message, chat prefixes and event commands are in each channel's file. Background messages in the console are always in English.
 
 ---
 
@@ -253,6 +284,8 @@ The [privacy policy](https://github.com/Forbidden-Soul/TwitchConvergenceDocs/blo
 | Problem | What to do |
 |---|---|
 | `tc authorize` says "Twitch refused the request for a code" | Try again later. If it keeps happening, check for an update to the plugin. |
+| The console says `messages.yml` could not be read | There is a typo in the file, often a missing quote mark. The console says which line it is near. Until it's fixed, the previous messages are used. |
+| Letters in your messages look wrong | Save `messages.yml` with the encoding set to UTF-8, then run `tc reload`. |
 | Ranks or Followers Only are out of date just after a start | Large channels can take a few minutes to load. The console says when it has finished. |
 | "Could not retrieve the followers" or "subscribers" | The previously saved list is used. For subscribers, this is normal if the channel isn't an Affiliate or Partner. |
 | The wrong channel got connected | You were logged in to a different Twitch account in the browser. Run `tc revoke <channel>`, log in as the right channel, and run `tc authorize` again. |
