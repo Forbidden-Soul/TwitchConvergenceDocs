@@ -1,6 +1,6 @@
 # TwitchConvergence Privacy Policy
 
-**Effective date:** 2026-12-22
+**Effective date:** 2026-12-25
 
 TwitchConvergence is a Minecraft server plugin that connects Twitch channels to a Minecraft server. It uses the Twitch application "Convergence for Minecraft". This policy covers streamers who connect a channel, players who link a Twitch account, and people who follow, subscribe to, chat in or otherwise interact with a connected channel.
 
@@ -18,6 +18,7 @@ The plugin runs on Minecraft servers operated by other people. What it stores st
 | **Followers of a connected channel** | Twitch user ID, login, display name and the date they followed. |
 | **Subscribers of a connected channel** | Twitch user ID, login, display name, subscription tier and plan name, whether it was a gift, and who gave it. |
 | **Players who link their Twitch account** | Their Minecraft account ID and their Twitch user ID. |
+| **Viewers whose commands are waiting for them** | If the server's owner leaves saved commands on: the Twitch user ID of a viewer who triggers a channel event, the commands set up for that event, and when they were saved. The commands can include details of the event, such as the viewer's Twitch name or message. This applies to viewers who have not linked an account, and to linked players who are offline. |
 
 The free version, TwitchConvergenceFree, does not store lists of followers or subscribers.
 
@@ -25,7 +26,7 @@ When a player links an account, the plugin asks for no permissions on their Twit
 
 ## What is used but not saved by the plugin
 
-- **Twitch chat and channel events**, such as follows, subscriptions, cheers, raids, channel point redemptions, polls, predictions, goals and hype trains. They are handled as they happen.
+- **Twitch chat and channel events**, such as follows, subscriptions, cheers, raids, channel point redemptions, polls, predictions, goals and hype trains. They are handled as they happen, except for the saved commands described above.
 - **Minecraft chat**, which can be sent to the connected channel's Twitch chat if the server's owner turns that on.
 
 Chat, names and event details may appear in the Minecraft server's own logs.
@@ -35,6 +36,7 @@ Chat, names and event details may appear in the Minecraft server's own logs.
 - Giving ranks to followers and subscribers
 - Limiting the server to followers or subscribers, if the owner turns that on
 - Showing announcements and running the commands the server's owner has set up for channel events
+- Running a command meant for a particular viewer later, once they have linked an account and joined the server
 - Passing chat between Twitch and Minecraft, and sending messages to the connected channel's chat
 
 ## Who it is shared with
@@ -50,6 +52,7 @@ The plugin does not sell data or share it with anyone else.
 - **Channel data**, including the follower and subscriber lists, is kept until the server's owner runs `tc revoke`, which deletes it. If a channel's authorization expires or is removed on Twitch, its login tokens are deleted when the plugin finds out, but the lists stay until `tc revoke`.
 - **The follower and subscriber lists** are replaced with current ones from Twitch each time the plugin starts or reloads the channel.
 - **Player links** are kept until the player runs `/tc unlink`.
+- **Saved commands** are deleted when they run, or after 30 days unless the server's owner sets a different time or no limit. They are also deleted if the owner turns saving off or runs `tc revoke`.
 - **Streamers** can also remove access at any time in their [Twitch connection settings](https://www.twitch.tv/settings/connections).
 - **Server logs and backups** are managed by the server's owner.
 

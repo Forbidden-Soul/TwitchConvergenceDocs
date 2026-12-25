@@ -1,4 +1,4 @@
-# TwitchConvergence 2.1 — Setup Guide
+# TwitchConvergence 2.2 — Setup Guide
 
 TwitchConvergence turns events from one or more Twitch channels into things that happen on your Minecraft server: commands, on-screen titles, ranks, and chat between Twitch and Minecraft.
 
@@ -13,13 +13,26 @@ Contents:
 8. [Followers Only / Subscribers Only](#followers-only--subscribers-only)
 9. [Commands and permissions](#commands-and-permissions)
 10. [Placeholders](#placeholders)
-11. [Changing the messages or language](#changing-the-messages-or-language)
-12. [Privacy](#privacy)
-13. [Troubleshooting](#troubleshooting)
+11. [Cheers, polls, predictions and goals](#cheers-polls-predictions-and-goals)
+12. [Titles](#titles)
+13. [Changing the messages or language](#changing-the-messages-or-language)
+14. [Privacy](#privacy)
+15. [Troubleshooting](#troubleshooting)
 
 ---
 
 ## What's new
+
+**In 2.2:**
+
+- **Rewards wait for the viewer.** Commands that use `%PLAYER%` are now saved when the viewer hasn't linked an account or isn't online, and run once they link or join. This is on by default: see [Saved commands](#saved-commands).
+- **New example commands** for every event, in the settings files of newly connected channels. Existing files aren't changed.
+- **Titles wait their turn.** Events that happen together no longer replace each other's on-screen titles. See [Titles](#titles).
+- **Rewards that grow with the cheer.** Commands can use `%BITS%`, and `Channel Cheer Level Commands` run for bigger cheers.
+- **Results of polls, predictions and goals.** `%WINNER%` is the winning choice, and there are separate commands for a canceled prediction and a goal that was reached. See [Cheers, polls, predictions and goals](#cheers-polls-predictions-and-goals).
+- **Fixed:** an event that Twitch sends twice no longer gives its rewards twice.
+- **Fixed:** `%PLAYER%` commands no longer run for viewers without a linked account, and anonymous gifts and cheers now run their commands.
+- **Fixed:** commands such as `say` and `tell` no longer fail when `%MESSAGE%` is long. The message is shortened to fit.
 
 **In 2.1:**
 
@@ -43,6 +56,8 @@ Contents:
 ## First-time setup
 
 ### 1. Install
+
+The server must run on **Java 11 or newer**. Older Minecraft versions often still use Java 8.
 
 1. Put the TwitchConvergence jar in your server's `plugins` folder. Install **Vault** and a permissions plugin too if you want ranks.
 2. Start the server.
@@ -76,7 +91,18 @@ MyChannel: subscribed to all 20 Twitch events.
 
 ## Upgrading
 
-### From 2.0 or 1.x to 2.1
+### From 2.1 to 2.2
+
+There is nothing you have to do, but saved commands are **turned on for every channel**, including existing ones. Check these before you update:
+
+- **Commands for offline players now wait.** A linked player who is offline used to have `%PLAYER%` commands run straight away, which worked for economy and permission commands. They now run when the player next joins.
+- **Your server stores a little more data.** The Twitch user IDs of viewers with saved commands are kept, including viewers who never linked. See [Privacy](#privacy).
+
+To keep the old behavior, add `Save Player Commands: false` to the channel's `config.yml`.
+
+**New settings for cheers, predictions and goals** aren't added to existing files. To use them, copy them from [Cheers, polls, predictions and goals](#cheers-polls-predictions-and-goals). Until you do, your current commands run as before.
+
+### From 2.0 or 1.x to 2.1 or later
 
 **Every connected channel must be authorized again, once.** Twitch logins only work with the application that issued them, and 2.1 uses its own application instead of yours. For each channel, log in to Twitch as that channel and run `tc authorize`. Settings and player links are kept.
 
@@ -240,14 +266,81 @@ Each event's comment in the channel file lists which placeholders it supports. T
 | `%TWITCHUSER%` | The Twitch user who triggered the event (follower, subscriber, raider...). |
 | `%PLAYER%` | The Minecraft name of the player linked to that Twitch user. |
 | `%CHATTER%` | The person chatting (chat prefixes only). |
-| `%TIER%`, `%TOTAL%`, `%MONTHS%`, `%STREAK%`, `%MESSAGE%`, `%VIEWERS%`, `%COST%`, `%REWARD%`, `%TITLE%`, `%AMOUNT%`, `%TYPE%`, `%DESCRIPTION%`, `%LEVEL%`, `%GOAL%`, `%PROGRESS%` | Event details; see each event's comment. |
+| `%TIER%`, `%TOTAL%`, `%MONTHS%`, `%STREAK%`, `%MESSAGE%`, `%BITS%`, `%VIEWERS%`, `%COST%`, `%REWARD%`, `%TITLE%`, `%WINNER%`, `%CURRENT%`, `%AMOUNT%`, `%TYPE%`, `%DESCRIPTION%`, `%LEVEL%`, `%GOAL%`, `%PROGRESS%` | Event details; see each event's comment. |
 
 `%TIER%` is `1`, `2` or `3`.
 
+Some of Minecraft's commands only accept 256 characters of text: `say`, `me`, `tell`, `msg`, `w`, `teammsg`, `tm`, `kick`, `ban` and `ban-ip`. A long `%MESSAGE%` is shortened with "…" to fit in them, also after `execute ... run`. Other commands get the whole message.
+
 **About `%PLAYER%`:**
-- A command using it only runs if the Twitch user has linked a Minecraft account.
-- If that player is offline, their last known name is used. Plugin commands that accept offline players (economy, permissions) still work. Vanilla commands like `give` just report that the player isn't online.
-- If the linked player has never joined the server, the command is skipped.
+- A command using it runs straight away if the Twitch user has linked a Minecraft account and that player is online.
+- Otherwise it is saved for later, unless you turn that off.
+- Anonymous gifts and cheers can't be matched to a player, so commands using it are skipped for them. `%TWITCHUSER%` is then "Anonymous", which you can change in `messages.yml`.
+
+### Saved commands
+
+Set in each channel's file:
+
+```yaml
+Save Player Commands: true
+Saved Commands Expire After Days: 30
+```
+
+- Saved commands run when the viewer links their account, or when they next join if they were offline. The event's details, such as `%TIER%`, are the ones from when the event happened.
+- They are deleted after the number of days you set. Use `0` to keep them until they run.
+- Up to 100 commands are saved per viewer for each channel.
+- `Subscription End Commands` aren't saved for viewers who haven't linked an account.
+- While a channel has `Enabled: false`, its saved commands wait. Turning saving off, or running `tc revoke`, deletes them.
+
+With `Save Player Commands: false`, commands are skipped for viewers who haven't linked. For linked players who are offline they run straight away with their last known name: plugin commands that accept offline players (economy, permissions) work, while vanilla commands like `give` just report that the player isn't online. If the player has never joined the server, the command is skipped.
+
+---
+
+## Cheers, polls, predictions and goals
+
+These go in the channel's file. New channels get examples of all of them.
+
+**Bigger rewards for bigger cheers.** `%BITS%` is the number of bits. Levels add commands on top of `Channel Cheer Commands`, and only the highest level reached runs:
+
+```yaml
+Channel Cheer Level Commands:
+    Nice Cheer:
+        Minimum Bits: 100
+        Commands:
+          - "give %PLAYER% minecraft:emerald 5"
+    Big Cheer:
+        Minimum Bits: 1000
+        Commands:
+          - "give @a minecraft:diamond 1"
+```
+
+**Winners.** In `Channel Poll End Commands` and `Channel Prediction End Commands`, `%WINNER%` is the winning choice. If a poll is tied, it is all the choices that tied. If no one voted, it is "nobody", which you can change under `No Winner` in `messages.yml`.
+
+**Canceled predictions and reached goals** have their own commands, which run *instead of* the usual ones:
+
+```yaml
+Channel Prediction Canceled Commands:
+  - "say %BROADCASTER%'s prediction was canceled: %TITLE%"
+Channel Goal Reached Commands:
+  - "say %BROADCASTER% reached their goal of %AMOUNT%!"
+```
+
+If you leave one out, `Channel Prediction End Commands` or `Channel Goal End Commands` run for it as well. To run nothing, set it to `[]`. In the goal commands, `%CURRENT%` is how far the goal got.
+
+---
+
+## Titles
+
+Turn the on-screen title for each event on or off with the `Announce ...` settings in the channel's file. Their wording is in `messages.yml`.
+
+When several events happen together, even from different channels, their titles are shown one after another:
+
+- A title stays for 5 seconds, or about 2.5 seconds if others are waiting.
+- Three or more waiting follows for a channel are combined into one title, and so are subscriptions. You can change the wording under `Follow Several` and `Subscribe Several` in `messages.yml`.
+- Stream start and end, raids and gifted subs go ahead of waiting follows and subscriptions.
+- Only the newest hype train level is shown if several are waiting.
+
+Commands don't wait: they run as soon as the event happens, so in a busy moment they can be a little ahead of their title.
 
 ---
 
@@ -273,7 +366,7 @@ Some text is set elsewhere: the startup message, chat prefixes and event command
 
 ## Privacy
 
-The [privacy policy](https://github.com/Forbidden-Soul/TwitchConvergenceDocs/blob/main/PRIVACY.md) explains what the plugin stores and why. In short: everything is stored on your Minecraft server and nothing is sent to the plugin's developer.
+The [privacy policy](https://github.com/Forbidden-Soul/TwitchConvergenceDocs/blob/main/PRIVACY.md) explains what the plugin stores and why. In short: everything is stored on your Minecraft server and nothing is sent to the plugin's developer. With saved commands turned on, this includes the Twitch user IDs of viewers who haven't linked an account.
 
 **As the server owner, you are responsible for that data.** Protect the `plugins/TwitchConvergence` folder and its backups: they contain Twitch login tokens, which are not encrypted. If someone asks you to remove their data, `tc revoke <channel>` deletes a channel's, and `/tc unlink` removes a player's link.
 
@@ -285,6 +378,8 @@ The [privacy policy](https://github.com/Forbidden-Soul/TwitchConvergenceDocs/blo
 |---|---|
 | `tc authorize` says "Twitch refused the request for a code" | Try again later. If it keeps happening, check for an update to the plugin. |
 | The console says `messages.yml` could not be read | There is a typo in the file, often a missing quote mark. The console says which line it is near. Until it's fixed, the previous messages are used. |
+| "Legacy plugin TwitchConvergence does not specify an api-version" | This is normal and harmless. The plugin leaves it out so that it can also run on old Minecraft versions. |
+| The example commands don't work on Minecraft 1.12 or older | They are for 1.13 or newer. In the channel's file, replace the ones that use `execute as`, `execute at` or `xp add`, and the ones with items your version doesn't have. |
 | Letters in your messages look wrong | Save `messages.yml` with the encoding set to UTF-8, then run `tc reload`. |
 | Ranks or Followers Only are out of date just after a start | Large channels can take a few minutes to load. The console says when it has finished. |
 | "Could not retrieve the followers" or "subscribers" | The previously saved list is used. For subscribers, this is normal if the channel isn't an Affiliate or Partner. |
@@ -293,4 +388,4 @@ The [privacy policy](https://github.com/Forbidden-Soul/TwitchConvergenceDocs/blo
 | "only X of Y Twitch event subscriptions succeeded" | The console lists which ones failed and why. Some events need the channel to be an Affiliate or Partner (for example subscriptions, bits and channel points). |
 | A channel shows *authorization expired* | Log in to Twitch as that channel and run `tc authorize`. |
 | Ranks aren't given | Check that Vault and a permissions plugin are installed, that the rank exists in the permissions plugin, and that the player has linked with `/tc link`. |
-| A `%PLAYER%` command did nothing | The Twitch user hasn't linked a Minecraft account, or the player has never joined. Vanilla commands also need the player to be online. |
+| A `%PLAYER%` command did nothing | The viewer hasn't linked a Minecraft account or isn't online. The command is saved and runs once they link or join, unless `Save Player Commands` is `false`. |
